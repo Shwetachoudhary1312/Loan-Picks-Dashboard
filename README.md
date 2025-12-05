@@ -1,36 +1,123 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+Loan Picks Dashboard (Frontend Intern Assignment)
 
-## Getting Started
+A Next.js application that provides a personalized loan dashboard, allowing users to browse loan products, filter based on eligibility, and interact with an AI-powered chat assistant for specific product queries.
 
-First, run the development server:
+🚀 Features
 
-```bash
+Personalized Dashboard: Displays "Top Matches" with a highlighted "Best Match" for the user.
+
+Advanced Filtering: Filter loans by Bank Name, Maximum APR, Minimum Credit Score, and Minimum Income.
+
+Interactive AI Chat: "Ask About Product" drawer that opens a context-aware chat interface for each loan.
+
+Responsive Design: Fully responsive grid layout optimized for Desktop and Mobile using Tailwind CSS.
+
+🛠️ Tech Stack
+
+Framework: Next.js 14 (App Router)
+
+Language: TypeScript
+
+Styling: Tailwind CSS
+
+Components: shadcn/ui (Cards, Sheets, Sliders, Inputs, Badges)
+
+Icons: Lucide React
+
+⚙️ Getting Started
+
+Follow these steps to run the project locally:
+
+Clone the repository:
+
+git clone <your-repo-url>
+cd loan-picks-dashboard
+
+
+Install dependencies:
+
+npm install
+
+
+Run the development server:
+
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Open the app:
+Visit http://localhost:3000 in your browser.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+🏗️ Architecture
 
-## Learn More
+The application follows a component-based architecture using Next.js App Router.
 
-To learn more about Next.js, take a look at the following resources:
+graph TD
+    User[User] -->|Visits| Browser
+    Browser -->|Requests| NextServer[Next.js Server]
+    
+    subgraph "App Router"
+        Home[Page: / (Home)]
+        AllProducts[Page: /all-products]
+    end
+    
+    subgraph "Components"
+        Card[ProductCard]
+        Chat[ProductChatSheet]
+        Filters[Filter Inputs & Slider]
+    end
+    
+    subgraph "Data Layer"
+        MockData[Mock JSON Data]
+        State[React State (Filters)]
+    end
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+    NextServer --> Home
+    NextServer --> AllProducts
+    
+    Home -->|Renders| Card
+    AllProducts -->|Renders| Filters
+    AllProducts -->|Renders| Card
+    
+    Card -->|Contains| Chat
+    Card -->|Props| MockData
+    
+    Chat -->|Context| MockData
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+🏷️ Badge Logic
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Badges are assigned to products to highlight key features. In the current data model, these are pre-calculated properties passed to the ProductCard.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Best Match: Assigned to the top-ranking recommendation on the dashboard.
+
+Low APR: Displayed if the Interest Rate is competitively low (e.g., < 11%).
+
+No Prepayment Fee: Highlighted for banks that waive foreclosure charges.
+
+Fast Disbursal: Assigned to loans with digital-first processing paths.
+
+🤖 AI Grounding Strategy
+
+The "Ask About Product" feature is designed to be context-aware and grounded.
+
+Context Injection: When the Chat Sheet opens, the specific product object (Name, Bank, Interest Rate, Terms) is passed as a prop to the ProductChatSheet component.
+
+Prompt Engineering (Simulated): In a full production environment, the backend API would receive a prompt like:
+
+"You are a helpful banking assistant. Answer the user's question using ONLY the following context: Product Name: [Name], Bank: [Bank], Rate: [Rate]..."
+
+Hallucination Prevention: The chat interface is scoped strictly to the selected product, ensuring the AI (or user) does not confuse terms between different loans.
+
+📂 Project Structure
+
+├── app
+│   ├── layout.tsx         # Main layout with Navbar
+│   ├── page.tsx           # Home Page (Top Matches)
+│   └── all-products
+│       └── page.tsx       # Search & Filter Page
+├── components
+│   ├── navbar.tsx         # Navigation Bar
+│   ├── product-card.tsx   # Reusable Loan Card
+│   ├── product-chat-sheet.tsx # AI Chat Drawer
+│   └── ui                 # shadcn/ui components (Button, Input, etc.)
+└── public                 # Static assets
